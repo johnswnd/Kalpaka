@@ -1,0 +1,4 @@
+<section class="page-top"><div class="wrap"><h1>Photo credits</h1><p>These photographers share their pictures of Kerala under open licences. Some pictures here are cropped, resized or slightly adjusted in colour, and the number plate is blurred on the cab photo. Pictures under a ShareAlike licence stay under that licence.</p></div></section>
+<section class="band tight"><div class="wrap credits"><?php foreach (require dirname(__DIR__) . '/photos.php' as $k => [$what, $by, $lic, $lurl, $page]): ?>
+  <figure><?= img("assets/img/photos/$k.webp", '', '', '160px') ?><figcaption><b><?= e($what) ?></b><span>Photo by <?= e($by) ?></span><span><a href="<?= e($page) ?>" rel="noopener">Original</a>, <a href="<?= e($lurl) ?>" rel="noopener license"><?= e($lic) ?></a></span></figcaption></figure>
+<?php endforeach ?></div></section>

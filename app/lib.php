@@ -114,7 +114,7 @@ function asset(string $path): string
 /** Stored image paths are relative to the public folder, e.g. "uploads/x.webp". */
 function img(string $path, string $alt, string $attrs = '', string $sizes = '(max-width: 700px) 100vw, 50vw'): string
 {
-    $path = $path ?: 'assets/img/photos/backwaters.webp';
+    $path = $path ?: 'assets/img/photos/alleppey.webp';
     $small = preg_replace('/\.webp$/', '-sm.webp', $path);
     $set = '';
     if ($small !== $path && is_file(PUBLIC_DIR . '/' . $small)) {
@@ -122,6 +122,37 @@ function img(string $path, string $alt, string $attrs = '', string $sizes = '(ma
     }
     $attrs = str_contains($attrs, 'loading=') ? $attrs : trim($attrs . ' loading="lazy"');
     return '<img src="' . e(url($path)) . '"' . $set . ' alt="' . e($alt) . '" ' . $attrs . ' decoding="async">';
+}
+
+/** What a stock photo shows, who took it, and its licence; null for anything uploaded. */
+function photo_info(string $path): ?array
+{
+    static $all;
+    $all ??= require __DIR__ . '/photos.php';
+    return $all[basename($path, '.webp')] ?? null;
+}
+
+/** "munnar,alleppey" as destination names. */
+function place_names(?string $slugs): array
+{
+    static $names;
+    $names ??= array_column(rows('SELECT slug, name FROM destinations'), 'name', 'slug');
+    return array_values(array_filter(array_map(fn($s) => $names[$s] ?? '', explode(',', (string) $slugs))));
+}
+
+/** "September to May" as 9,10,11,12,1,2,3,4,5; empty when the text is not two months. */
+function months(?string $text): string
+{
+    $m = array_map('strtolower', ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+    if (!preg_match('/^\s*(\w+)\s+to\s+(\w+)\s*$/i', (string) $text, $x)) {
+        return '';
+    }
+    $a = array_search(strtolower($x[1]), $m, true);
+    $b = array_search(strtolower($x[2]), $m, true);
+    if ($a === false || $b === false) {
+        return '';
+    }
+    return implode(',', array_map(fn($i) => $i % 12 + 1, range($a, $b < $a ? $b + 12 : $b)));
 }
 
 function lines(?string $text): array
@@ -174,6 +205,7 @@ function whatsapp(string $text = ''): string
 function icon(string $n): string
 {
     static $i = [
+        'car' => 'M4 17v-4.500l2-6A2 2 0 0 1 8 5h8a2 2 0 0 1 2 1.500l2 6V17ZM4.500 12h15M6 17v2.500M18 17v2.500M7.500 14.500h1M15.500 14.500h1', 'map' => 'M9 5L3.500 7v12L9 17l6 2 5.500-2V5L15 7ZM9 5v12M15 7v12',
         'arrow' => 'M5 12h14M13 6l6 6-6 6', 'phone' => 'M6.5 3.5h3l1.5 4.5-2 1.5a12 12 0 0 0 5.500 5.500l1.500-2 4.500 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200Z',
         'chat' => 'M4 20l1.300-4A8.200 8.200 0 1 1 8.200 18.800ZM9 9.500c0 3 2.500 5.500 5.500 5.500l1-1.700-2-1-1 .9a4.500 4.500 0 0 1-1.900-1.900l.9-1-1-2Z',
         'check' => 'M5 12.500l4.500 4.500L19 7.500', 'x' => 'M6 6l12 12M18 6L6 18', 'menu' => 'M4 7h16M4 12h16M4 17h10', 'pin' => 'M12 21s7-6.300 7-11.500a7 7 0 0 0-14 0C5 14.700 12 21 12 21ZM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z',

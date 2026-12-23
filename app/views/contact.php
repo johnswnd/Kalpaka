@@ -14,6 +14,6 @@
     <?php if (setting('address')): $any = true ?><p><?= icon('pin') ?><span><small>Office</small><b><?= nl2br(e(setting('address'))) ?></b></span></p><?php endif ?>
     <?php if (setting('hours')): ?><p><?= icon('clock') ?><span><small>Hours</small><b><?= e(setting('hours')) ?></b></span></p><?php endif ?>
     <?php if (!$any): ?><div class="note"><h2>We reply to every message</h2><p>Leave a phone number and tell us when to call.</p></div><?php endif ?>
-    <?php if (setting('address')): ?><iframe title="Map to our office" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=<?= rawurlencode(setting('map_query', setting('address'))) ?>&output=embed"></iframe><?php else: ?><?= img('assets/img/scenes/alleppey.svg', 'A houseboat on the backwaters at sunset') ?><?php endif ?>
+    <?php if (setting('address')): ?><iframe title="Map to our office" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=<?= rawurlencode(setting('map_query', setting('address'))) ?>&output=embed"></iframe><?php else: ?><?= img('assets/img/photos/alleppey-3.webp', photo_info('alleppey-3')[0]) ?><?php endif ?>
   </div>
 </div></section>

@@ -1,0 +1,1 @@
+<div class="pillphotos"><?= img("assets/img/photos/thrissur-2.webp", photo_info("thrissur-2.webp")[0], "", "40vw") ?><?= img("assets/img/photos/kumarakom-3.webp", photo_info("kumarakom-3.webp")[0], "", "25vw") ?></div>

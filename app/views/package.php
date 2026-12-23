@@ -15,8 +15,9 @@ $ld = array_filter(['@context' => 'https://schema.org', '@type' => 'TouristTrip'
   <div>
     <?php if (lines($p['highlights'])): ?><section><h2>What you will do</h2><ul class="ticks big"><?php foreach (lines($p['highlights']) as $h): ?><li><?= icon('check') ?><?= e($h) ?></li><?php endforeach ?></ul></section><?php endif ?>
     <?php if ($days): ?><section><h2><?= $p['type'] === 'ayurveda' ? 'How the stay runs' : 'Day by day' ?></h2><ol class="days"><?php foreach ($days as $i => [$t, $x]): ?><li><?php if ($p['type'] !== 'ayurveda'): ?><span class="day">Day <?= $i + 1 ?></span><?php endif ?><h3><?= e($t) ?></h3><p><?= e($x) ?></p></li><?php endforeach ?></ol></section><?php endif ?>
+    <?php if (count($places) > 1): ?><section><h2>Where you stop</h2><div class="stop-row"><?php foreach ($places as $d): ?><a href="<?= url('destinations/' . $d['slug']) ?>"><?= img($d['image'], '', '', '200px') ?><b><?= e($d['name']) ?></b></a><?php endforeach ?></div></section><?php endif ?>
     <section class="inout"><?php if (lines($p['inclusions'])): ?><div><h2>Included</h2><ul class="ticks"><?php foreach (lines($p['inclusions']) as $h): ?><li><?= icon('check') ?><?= e($h) ?></li><?php endforeach ?></ul></div><?php endif ?><?php if (lines($p['exclusions'])): ?><div><h2>Not included</h2><ul class="ticks no"><?php foreach (lines($p['exclusions']) as $h): ?><li><?= icon('x') ?><?= e($h) ?></li><?php endforeach ?></ul></div><?php endif ?></section>
-    <?php if ($gallery): ?><section><h2>Photos</h2><div class="gallery"><?php foreach ($gallery as $g): ?><button type="button" data-zoom="<?= e(url($g)) ?>"><?= img($g, $p['title'], '', '33vw') ?></button><?php endforeach ?></div></section><?php endif ?>
+    <?php if ($gallery): ?><section><h2>Photos</h2><?php partial('_gallery', ['gallery' => $gallery, 'alt' => $p['title']]) ?></section><?php endif ?>
   </div>
   <aside class="ask">
     <p class="ask-price"><?php if ($p['price']): ?><b><?= money($p['price']) ?></b><span><?= e($p['price_note'] ?: 'per person') ?></span><?php else: ?><b>Price on request</b><span>It depends on your dates, hotel choice and group. We tell you on the call.</span><?php endif ?></p>
@@ -26,4 +27,5 @@ $ld = array_filter(['@context' => 'https://schema.org', '@type' => 'TouristTrip'
     <div class="ask-tools"><button type="button" data-save="<?= e($p['slug']) ?>" aria-pressed="false"><?= icon('heart') ?><span>Save</span></button><button type="button" data-share><?= icon('share') ?><span>Share</span></button></div>
   </aside>
 </div>
-<?php if ($more): ?><section class="band packs"><div class="wrap"><h2>You may also like</h2><div class="cards"><?php foreach ($more as $m) partial('_card', ['p' => $m]) ?></div></div></section><?php endif ?>
+<div class="buybar"><span><b><?= $p['price'] ? money($p['price']) : 'Price on request' ?></b><small><?= e(duration($p)) ?></small></span><a class="btn" href="<?= url('book?package=' . $p['slug']) ?>">Book now</a></div>
+<?php if ($more): ?><section class="band packs"><div class="wrap"><h2>You may also like</h2><div class="cards swipe"><?php foreach ($more as $m) partial('_card', ['p' => $m]) ?></div></div></section><?php endif ?>

@@ -28,9 +28,14 @@ function token(string $path): string { preg_match('/name="_csrf" value="([a-f0-9
 
 $pdo = null;
 try {
-    foreach (['/', '/packages', '/packages/munnar-tea-hills', '/destinations', '/destinations/munnar', '/cabs', '/ayurveda', '/group-tours', '/about', '/contact', '/book', '/track', '/privacy', '/sitemap.xml', '/robots.txt'] as $p) {
+    foreach (['/', '/packages', '/packages/munnar-tea-hills', '/destinations', '/destinations/munnar', '/cabs', '/ayurveda', '/group-tours', '/about', '/contact', '/book', '/track', '/privacy', '/credits', '/sitemap.xml', '/robots.txt'] as $p) {
         ok(http($p)[0] === 200, "page $p");
     }
+    $home = http('/')[1];
+    ok(strpos($home, 'data-door="d-tour"') < strpos($home, 'class="card"') && str_contains($home, 'data-door="d-cab"'), 'home starts with packages or cab');
+    preg_match_all('#(?:src|data-zoom)="/(assets/[^"?]+)#', $home . http('/credits')[1] . http('/destinations/wayanad')[1], $pics);
+    ok(!array_filter($pics[1], fn($f) => !is_file("$root/public/$f")), 'every picture exists');
+    ok(str_contains($home, 'data-best="9,10,11,12,1,2,3,4,5"'), 'best months are worked out');
     ok(http('/packages/none')[0] === 404, 'missing package is a 404');
     ok(http('/admin')[2] !== '' && str_contains(http('/admin')[2], '/admin/setup'), 'admin asks for setup first');
     $pdo = new PDO("sqlite:$db", null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);

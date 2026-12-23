@@ -32,7 +32,7 @@ The dashboard lists what is missing. These need the client:
 - Packages, itineraries, inclusions, the vehicle list and the About text are **drafts** written for this build. Check each one.
 - Prices and per-km rates are empty and show as "on request".
 - Reviews are empty. The section stays hidden until a real one is added.
-- Destination pictures are illustrations. A photo uploaded in the admin panel replaces them.
+- Place photos are open-licence pictures from Wikimedia Commons. Replace them with the client's own in the admin panel. The cab in the photos is not a Kalpak vehicle.
 
 ## Where things are
 
@@ -43,10 +43,11 @@ The dashboard lists what is missing. These need the client:
 | `app/booking.php` | Form checks, saving and emails |
 | `app/admin.php` | Admin panel |
 | `app/seed.php` | Starting content, used once |
+| `app/photos.php` | Photographers and licences, shown on `/credits` |
 | `app/views/` | Page templates |
-| `tools/make_scenes.py`, `tools/make_cabs.py` | Draw the destination posters and vehicles |
+| `tools/make_cabs.py` | Draws the vehicles |
 | `tools/export_preview.mjs` | Makes a static click-through copy |
 
 ## Credits
 
-Photos come from the Cyberbix proposal for this project. The Kerala outline is simplified from [geohacker/kerala](https://github.com/geohacker/kerala), based on datameet.org/maps. Fonts: Baloo Chettan 2 and Anek Malayalam by Ek Type, SIL Open Font License.
+Place and cab photos are from Wikimedia Commons under CC BY, CC BY-SA and CC0 licences. They allow commercial use, but each photographer must be credited, so keep the `/credits` page while the photos are in use. The Ayurveda picture comes from the Cyberbix proposal for this project; replace it with a photo of the real centre. The Kerala outline is simplified from [geohacker/kerala](https://github.com/geohacker/kerala), based on datameet.org/maps. Fonts: Baloo Chettan 2 and Anek Malayalam by Ek Type, SIL Open Font License.

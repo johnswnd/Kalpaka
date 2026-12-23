@@ -1,5 +1,5 @@
 <?php
-$nav = ['packages' => 'Packages', 'destinations' => 'Destinations', 'cabs' => 'Cabs', 'ayurveda' => 'Ayurveda', 'group-tours' => 'Group tours', 'about' => 'About', 'contact' => 'Contact'];
+$nav = ['packages' => 'Packages', 'cabs' => 'Cabs', 'destinations' => 'Destinations', 'ayurveda' => 'Ayurveda', 'group-tours' => 'Group tours', 'about' => 'About', 'contact' => 'Contact'];
 $here = trim(substr((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), strlen(base_path())), '/');
 $top = explode('/', $here)[0];
 $full = str_contains($title, 'Kalpak') ? $title : "$title | Kalpak Holidays";
@@ -48,7 +48,7 @@ $social = array_filter(['Instagram' => setting('instagram'), 'Facebook' => setti
       <?php if ($social): ?><p class="social"><?php foreach ($social as $n => $u): ?><a href="<?= e($u) ?>" rel="noopener"><?= $n ?></a><?php endforeach ?></p><?php endif ?>
     </div>
     <div><h2>Travel</h2><?php foreach (array_slice($nav, 0, 5) as $k => $v): ?><a href="<?= url($k) ?>"><?= $v ?></a><?php endforeach ?></div>
-    <div><h2>Help</h2><a href="<?= url('book?kind=custom') ?>">Plan a custom trip</a><a href="<?= url('track') ?>">Check your request</a><a href="<?= url('about') ?>">About us</a><a href="<?= url('contact') ?>">Contact</a><a href="<?= url('privacy') ?>">Privacy</a></div>
+    <div><h2>Help</h2><a href="<?= url('book?kind=custom') ?>">Plan a custom trip</a><a href="<?= url('track') ?>">Check your request</a><a href="<?= url('about') ?>">About us</a><a href="<?= url('contact') ?>">Contact</a><a href="<?= url('privacy') ?>">Privacy</a><a href="<?= url('credits') ?>">Photo credits</a></div>
     <div><h2>Talk to us</h2>
       <?php if (setting('phone')): ?><a href="<?= phone_href() ?>"><?= e(setting('phone')) ?></a><?php endif ?>
       <?php if ($hasWa): ?><a href="<?= e(whatsapp('Hello Kalpak Holidays, I would like to plan a trip.')) ?>">WhatsApp</a><?php endif ?>
@@ -59,10 +59,11 @@ $social = array_filter(['Instagram' => setting('instagram'), 'Facebook' => setti
   </div>
   <div class="wrap foot-end"><span>© <?= date('Y') ?> Kalpak Holidays</span><span>Website by <a href="https://cyberbix.in" rel="noopener">Cyberbix</a></span></div>
 </footer>
-<div class="dock" aria-label="Quick contact">
-  <a href="<?= e(phone_href()) ?>"><?= icon('phone') ?>Call</a>
+<nav class="dock" aria-label="Quick links">
+  <a href="<?= url('packages') ?>"<?= $top === 'packages' ? ' aria-current="page"' : '' ?>><?= icon('map') ?>Packages</a>
+  <a href="<?= url('cabs') ?>"<?= $top === 'cabs' ? ' aria-current="page"' : '' ?>><?= icon('car') ?>Cabs</a>
   <a href="<?= e(whatsapp('Hello Kalpak Holidays, I would like to plan a trip.')) ?>" class="wa"><?= icon('chat') ?>WhatsApp</a>
-  <a href="<?= url('book') ?>" class="go"><?= icon('calendar') ?>Book</a>
-</div>
+  <a href="<?= e(phone_href()) ?>"><?= icon('phone') ?>Call</a>
+</nav>
 </body>
 </html>

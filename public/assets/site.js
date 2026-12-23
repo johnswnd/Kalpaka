@@ -15,11 +15,30 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { open(false); b.focus(); } });
   }
 
-  /* Home booking tabs */
-  function tabs(root) {
-    const t = $$('[role=tab]', root), show = i => t.forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.tabIndex = n === i ? 0 : -1; document.getElementById(b.getAttribute('aria-controls')).hidden = n !== i; });
-    t.forEach((b, i) => { b.addEventListener('click', () => show(i)); b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + t.length) % t.length; show(n); t[n].focus(); } }); });
-    show(0);
+  /* Home: packages or cab. A door opens to show its short form; without scripts it is a plain link. */
+  function choose(root) {
+    const links = $$('[data-door]', root), doors = $('.doors', root);
+    const open = l => { links.forEach(x => { const on = x === l; x.setAttribute('aria-expanded', on); x.parentNode.classList.toggle('open', on); document.getElementById(x.dataset.door).hidden = !on; }); doors.classList.toggle('chosen', !!l); if (l && innerWidth <= 760) setTimeout(() => { const y = l.parentNode.getBoundingClientRect(); if (y.bottom > innerHeight - 66) scrollBy({ top: Math.min(y.top - 78, y.bottom - innerHeight + 80), behavior: calm ? 'auto' : 'smooth' }); }, 80); };
+    links.forEach(l => {
+      l.setAttribute('role', 'button'); l.setAttribute('aria-controls', l.dataset.door); l.setAttribute('aria-expanded', false);
+      const press = e => { e.preventDefault(); e.stopPropagation(); open(l.getAttribute('aria-expanded') === 'true' ? null : l); };
+      l.addEventListener('click', press); l.addEventListener('keydown', e => { if (e.key === ' ') press(e); });
+    });
+    const f = $('[data-quick]', root), P = places(document), est = $('[data-est]', root);
+    if (f && P) f.addEventListener('input', () => { const A = P[f.pickup.value.trim()], B = P[f.drop.value.trim()]; est.textContent = A && B && A !== B ? (t => `About ${t.km} km, ${hoursText(t.hours)}`)(trip(A, B)) : ''; });
+  }
+
+  /* Home: which places suit a month */
+  function months(root) {
+    const all = $$('[data-m]', root), posters = $$('.poster', root), note = $('[data-note]', root), rain = $('[data-rain]', root), railBox = $('.rail', root), first = note.textContent;
+    all.forEach(b => b.addEventListener('click', () => {
+      const m = b.dataset.m, good = posters.filter(p => !m || !p.dataset.best || p.dataset.best.split(',').includes(m)), name = m && new Date(2024, m - 1, 1).toLocaleDateString('en-GB', { month: 'long' });
+      all.forEach(x => x.setAttribute('aria-pressed', x === b));
+      const run = () => { posters.forEach(p => { p.hidden = good.length > 0 && !good.includes(p); }); railBox.scrollLeft = 0; };
+      document.startViewTransition && !calm ? document.startViewTransition(run) : run();
+      rain.hidden = good.length > 0;
+      note.textContent = !m ? first : !good.length ? `${name} is monsoon: rain on most days, very green hills and fewer visitors. Many people come for Ayurveda now.` : good.length === posters.length ? `${name} is good everywhere. All ${posters.length} places are at their best.` : `${good.length} ${good.length === 1 ? 'place is' : 'places are'} at their best in ${name}.`.replace('is at their', 'is at its');
+    }));
   }
 
   /* Drag a rail sideways with the mouse */
@@ -64,7 +83,7 @@
   }
 
   /* Cab route: map, distance and time */
-  const places = root => { const s = $('[data-places]', root); return s ? JSON.parse(s.textContent) : null; };
+  const places = root => { const s = $('script[data-places]', root); return s ? JSON.parse(s.textContent) : null; };
   function trip(a, b) {
     const r = Math.PI / 180, h = Math.sin((b[2] - a[2]) * r / 2) ** 2 + Math.cos(a[2] * r) * Math.cos(b[2] * r) * Math.sin((b[3] - a[3]) * r / 2) ** 2, hill = a[4] || b[4];
     const km = 12742 * Math.asin(Math.sqrt(h)) * (hill ? 1.55 : 1.23), hours = km / (hill ? 33 : 42);
@@ -114,12 +133,12 @@
   }
 
   function init(root = document, params = new URLSearchParams(location.search)) {
-    $$('[data-tabs]', root).forEach(tabs); $$('[data-rail]', root).forEach(rail); hearts(root);
+    $$('[data-choose]', root).forEach(choose); $$('[data-months]', root).forEach(months); $$('[data-rail]', root).forEach(rail); hearts(root);
     $$('[data-filter]', root).forEach(f => filter(f, params)); $$('[data-route]', root).forEach(route); $$('[data-book]', root).forEach(booking);
     $$('[data-send]', root).forEach(f => f.addEventListener('submit', () => { const b = $('.btn:last-of-type', f); setTimeout(() => { b.disabled = true; b.textContent = 'Sending'; }); }));
     $$('[data-share]', root).forEach(b => b.addEventListener('click', async () => { try { if (navigator.share) return await navigator.share({ title: document.title, url: location.href }); await navigator.clipboard.writeText(location.href); $('span', b).textContent = 'Link copied'; } catch { /* closed by the visitor */ } }));
     $$('[data-copy]', root).forEach(b => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = 'Copy it by hand'; } }));
-    $$('[data-zoom]', root).forEach(b => b.addEventListener('click', () => { const d = document.createElement('dialog'), i = new Image(); i.src = b.dataset.zoom; i.alt = $('img', b).alt; d.append(i); d.addEventListener('click', () => d.close()); d.addEventListener('close', () => { d.remove(); b.focus(); }); document.body.append(d); d.showModal(); }));
+    $$('[data-zoom]', root).forEach(b => b.addEventListener('click', () => { const d = document.createElement('dialog'), i = new Image(); i.src = b.dataset.zoom; i.alt = $('img', b).alt; d.append(i); if (b.dataset.by) { const c = document.createElement('p'); c.textContent = `${i.alt}. ${b.dataset.by}`; d.append(c); } d.addEventListener('click', () => d.close()); d.addEventListener('close', () => { d.remove(); b.focus(); }); document.body.append(d); d.showModal(); }));
   }
   window.kalpak = { init, header };
   header(); init();

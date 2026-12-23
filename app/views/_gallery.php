@@ -1,0 +1,1 @@
+<div class="wrap gallery n<?= min(4, count($gallery)) ?>"><?php foreach (array_slice($gallery, 0, 12) as $g): $info = photo_info($g) ?><button type="button" data-zoom="<?= e(url($g)) ?>" data-by="<?= $info ? e("Photo by $info[1], $info[2]") : '' ?>"><?= img($g, $info[0] ?? $alt, '', '(max-width:700px) 100vw, 60vw') ?></button><?php endforeach ?></div>

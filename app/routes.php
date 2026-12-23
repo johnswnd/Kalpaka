@@ -34,6 +34,7 @@ function dispatch(string $method, string $path): void
         '/thanks' => page_thanks(),
         '/track' => page_track(),
         '/privacy' => render('privacy', ['title' => 'Privacy', 'desc' => 'What Kalpak Holidays does with the details you send.']),
+        '/credits' => render('credits', ['title' => 'Photo credits', 'desc' => 'Who took the photos on the Kalpak Holidays website, and their licences.']),
         '/sitemap.xml' => sitemap(),
         '/robots.txt' => (function () { header('Content-Type: text/plain'); echo "User-agent: *\nDisallow: " . url('admin') . "\nDisallow: " . url('thanks') . "\nDisallow: " . url('track') . "\n\nSitemap: " . site_url('sitemap.xml') . "\n"; })(),
         default => not_found(),
@@ -150,7 +151,7 @@ function page_track(): void
 function sitemap(): void
 {
     header('Content-Type: application/xml; charset=UTF-8');
-    $u = ['', 'packages', 'destinations', 'cabs', 'ayurveda', 'group-tours', 'about', 'contact', 'book', 'privacy'];
+    $u = ['', 'packages', 'destinations', 'cabs', 'ayurveda', 'group-tours', 'about', 'contact', 'book', 'privacy', 'credits'];
     foreach (rows('SELECT slug FROM packages WHERE published=1') as $r) {
         $u[] = 'packages/' . $r['slug'];
     }
