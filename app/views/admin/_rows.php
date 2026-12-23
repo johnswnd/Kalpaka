@@ -1,0 +1,3 @@
+<div class="tbl"><table><thead><tr><th>Request</th><th>Traveller</th><th>Travel date</th><th>Status</th><th>Received</th></tr></thead><tbody>
+<?php foreach ($items as $b): ?><tr><td><a href="<?= url('admin/bookings/' . $b['id']) ?>"><b><?= e($b['subject']) ?></b></a><small><?= KINDS[$b['kind']] ?><?= $b['guests'] ? ', ' . (int) $b['guests'] . ((int) $b['guests'] === 1 ? ' person' : ' people') : '' ?>, <?= e($b['ref']) ?></small></td><td><?= e($b['name']) ?><small><?= e($b['phone'] ?: $b['email']) ?></small></td><td><?= nice_date($b['travel_date']) ?: 'Not given' ?></td><td><span class="st <?= e($b['status']) ?>"><?= STATUSES[$b['status']] ?></span></td><td><?= nice_date($b['created_at'], 'j M, g:i a') ?></td></tr><?php endforeach ?>
+</tbody></table></div>

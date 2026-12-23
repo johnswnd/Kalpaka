@@ -1,0 +1,1 @@
+<section class="thanks"><div class="wrap"><h1>This road goes nowhere</h1><p class="lead">The page has moved or never existed. Try one of these instead.</p><p class="btns"><a class="btn" href="<?= url('packages') ?>">Tour packages</a><a class="btn light" href="<?= url('cabs') ?>">Cabs</a><a class="btn light" href="<?= url() ?>">Home</a></p></div></section>

@@ -1,0 +1,2 @@
+<h1>Content and contacts</h1><?php if ($errors): ?><p class="errbox" role="alert">The marked fields were not saved.</p><?php endif ?>
+<form method="post" class="stack"><?= csrf_field() ?><?php foreach (SETTINGS as $h => $fields): ?><section class="panel form"><h2 class="full"><?= $h ?></h2><?php foreach ($fields as $k => $f) partial('admin/_field', ['k' => $k, 'f' => $f, 'v' => isset($errors[$k]) ? ($_POST[$k] ?? '') : setting($k), 'err' => $errors[$k] ?? null]) ?></section><?php endforeach ?><div class="save"><button class="btn">Save all</button></div></form>

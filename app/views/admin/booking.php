@@ -1,0 +1,11 @@
+<?php $hello = "Hello {$b['name']}, this is Kalpak Holidays about your request {$b['ref']} ({$b['subject']})."; $wa = strlen($b['phone_digits']) === 10 ? '91' . $b['phone_digits'] : ltrim((string) $b['phone_digits'], '0'); ?>
+<p class="crumb"><a href="<?= url('admin/' . ($b['kind'] === 'contact' ? 'enquiries' : 'bookings')) ?>"><?= $b['kind'] === 'contact' ? 'Enquiries' : 'Bookings' ?></a></p>
+<div class="bar"><h1><?= e($b['subject']) ?></h1><span class="st <?= e($b['status']) ?>"><?= STATUSES[$b['status']] ?></span></div>
+<p class="sub"><?= KINDS[$b['kind']] ?>, <?= e($b['ref']) ?>, received <?= nice_date($b['created_at'], 'j M Y, g:i a') ?></p>
+<div class="bk"><div>
+  <section class="panel"><h2><?= e($b['name']) ?></h2><div class="reach"><?php if ($b['phone_digits']): ?><a class="btn small" href="tel:<?= e(preg_replace('/[^\d+]/', '', $b['phone'])) ?>"><?= icon('phone') ?>Call <?= e($b['phone']) ?></a><a class="btn small light" href="https://wa.me/<?= e($wa) ?>?text=<?= rawurlencode($hello) ?>" rel="noopener"><?= icon('chat') ?>WhatsApp</a><?php endif ?><?php if ($b['email']): ?><a class="btn small light" href="mailto:<?= e($b['email']) ?>?subject=<?= rawurlencode("Your request {$b['ref']}") ?>"><?= icon('mail') ?><?= e($b['email']) ?></a><?php endif ?></div>
+  <dl class="recap"><?php foreach (json_decode($b['details'], true) ?: [] as $k => $v): ?><div><dt><?= e($k) ?></dt><dd><?= nl2br(e($v)) ?></dd></div><?php endforeach ?></dl></section>
+</div><div>
+  <form method="post" class="panel"><?= csrf_field() ?><h2>Follow up</h2><div class="stset" role="radiogroup" aria-label="Status"><?php foreach (STATUSES as $k => $v): ?><label><input type="radio" name="status" value="<?= $k ?>"<?= $k === $b['status'] ? ' checked' : '' ?>><span class="st <?= $k ?>"><?= $v ?></span></label><?php endforeach ?></div><label>Add a note<textarea name="note" rows="3" placeholder="Only your team sees this"></textarea></label><button class="btn">Save</button></form>
+  <?php if ($notes): ?><ol class="log"><?php foreach ($notes as $n): ?><li><p><?= nl2br(e($n['body'])) ?></p><small><?= e($n['author']) ?>, <?= nice_date($n['created_at'], 'j M, g:i a') ?></small></li><?php endforeach ?></ol><?php endif ?>
+</div></div>

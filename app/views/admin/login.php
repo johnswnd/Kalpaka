@@ -1,0 +1,4 @@
+<form method="post" class="panel login"><?= csrf_field() ?><div class="brand"><?php readfile(dirname(__DIR__) . '/_logo.svg') ?></div><h1><?= e($title) ?></h1>
+<?php if ($error): ?><p class="errbox" role="alert"><?= e($error) ?></p><?php endif ?>
+<?php if ($setup): ?><p>The setup key is in the file <b>storage/setup-key.txt</b> on your server.</p><label>Setup key<input name="key" required autocomplete="off"></label><label>Your name<input name="name" autocomplete="name"></label><?php endif ?>
+<label>Email<input type="email" name="email" required autocomplete="username"></label><label>Password<input type="password" name="pass" required minlength="<?= $setup ? 10 : 1 ?>" autocomplete="<?= $setup ? 'new' : 'current' ?>-password"></label><button class="btn"><?= $setup ? 'Create login' : 'Sign in' ?></button></form>

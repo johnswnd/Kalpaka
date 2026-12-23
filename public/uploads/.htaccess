@@ -1,0 +1,5 @@
+# Only images are served from here. Nothing in this folder may run.
+<FilesMatch "\.(?i:php\d*|phtml|phar|cgi|pl|py|sh)$">
+  Require all denied
+</FilesMatch>
+Options -ExecCGI -Indexes
