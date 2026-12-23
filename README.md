@@ -50,4 +50,4 @@ The dashboard lists what is missing. These need the client:
 
 ## Credits
 
-Place and cab photos are from Wikimedia Commons under CC BY, CC BY-SA and CC0 licences. They allow commercial use, but each photographer must be credited, so keep the `/credits` page while the photos are in use. The Ayurveda picture comes from the Cyberbix proposal for this project; replace it with a photo of the real centre. The Kerala outline is simplified from [geohacker/kerala](https://github.com/geohacker/kerala), based on datameet.org/maps. Fonts: Baloo Chettan 2 and Anek Malayalam by Ek Type, SIL Open Font License.
+Place and cab photos are from Wikimedia Commons under CC BY, CC BY-SA and CC0 licences. They allow commercial use, but each photographer must be credited, so keep the `/credits` page while the photos are in use. The Ayurveda picture comes from the Cyberbix proposal for this project; replace it with a photo of the real centre. The Kerala outline is simplified from [geohacker/kerala](https://github.com/geohacker/kerala), based on datameet.org/maps. Font: Anek Malayalam by Ek Type, SIL Open Font License.

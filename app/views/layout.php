@@ -22,22 +22,22 @@ $social = array_filter(['Instagram' => setting('instagram'), 'Facebook' => setti
 <meta property="og:image" content="<?= e(site_url($shareImg)) ?>"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="<?= url('favicon.svg') ?>" type="image/svg+xml">
-<link rel="preload" href="<?= url('assets/fonts/baloo-chettan-2-latin-wght-normal.woff2') ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= url('assets/fonts/anek-malayalam-latin-wdth-normal.woff2') ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= asset('site.css') ?>">
 <script src="<?= asset('site.js') ?>" defer></script>
 <script type="application/ld+json"><?= json_encode($org, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 </head>
-<body<?= !empty($home) ? ' class="home"' : '' ?>>
+<body<?= !empty($home) ? ' class="home over"' : (!empty($over) ? ' class="over"' : '') ?>>
 <a class="skip" href="#main">Skip to content</a>
 <header class="head" data-head>
   <div class="wrap">
     <a href="<?= url() ?>" class="brand" aria-label="Kalpak Holidays, home"><?php readfile(__DIR__ . '/_logo.svg') ?></a>
     <nav id="nav" aria-label="Main">
-      <?php foreach ($nav as $k => $v): ?><a href="<?= url($k) ?>"<?= $top === $k ? ' aria-current="page"' : '' ?>><?= $v ?></a><?php endforeach ?>
+      <?php foreach ($nav as $k => $v): ?><a href="<?= url($k) ?>"<?= $top === $k ? ' aria-current="page"' : '' ?>><span><?= $v ?></span></a><?php endforeach ?>
       <a class="only-small" href="<?= url('track') ?>">Check your request</a>
     </nav>
     <a class="btn small" href="<?= url('book') ?>">Book now</a>
-    <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><?= icon('menu') ?></button>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
   </div>
 </header>
 <main id="main"><?= $content ?></main>

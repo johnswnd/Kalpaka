@@ -7,10 +7,9 @@ $ld = array_filter(['@context' => 'https://schema.org', '@type' => 'TouristTrip'
     'offers' => $p['price'] ? ['@type' => 'Offer', 'price' => (int) $p['price'], 'priceCurrency' => 'INR'] : null]);
 ?>
 <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
-<section class="pk-hero"><div class="wrap">
-  <div class="pk-title"><p class="crumb"><a href="<?= url($back[0]) ?>"><?= $back[1] ?></a></p><h1><?= e($p['title']) ?></h1><p><?= e($p['summary']) ?></p></div>
-  <div class="pk-img"><?= img($p['image'], $p['title'], 'loading="eager" fetchpriority="high"', '(max-width: 900px) 100vw, 1240px') ?></div>
-</div></section>
+<section class="pk-hero"><div class="pk-img" style="view-transition-name:pk-<?= e($p['slug']) ?>"><?= img($p['image'], '', 'loading="eager" fetchpriority="high"', '(max-width: 900px) 100vw, 60vw') ?></div>
+  <div class="pk-title"><p class="crumb"><a href="<?= url($back[0]) ?>"><?= $back[1] ?></a></p><h1><?= e($p['title']) ?></h1><p><?= e($p['summary']) ?></p><p class="pk-len"><b><?= (int) $p['days'] ?></b> days<?php if ($p['nights']): ?><b><?= (int) $p['nights'] ?></b> nights<?php endif ?><?php if (count($places) > 1): ?><b><?= count($places) ?></b> places<?php endif ?></p></div>
+</section>
 <div class="wrap pk-grid">
   <div>
     <?php if (lines($p['highlights'])): ?><section><h2>What you will do</h2><ul class="ticks big"><?php foreach (lines($p['highlights']) as $h): ?><li><?= icon('check') ?><?= e($h) ?></li><?php endforeach ?></ul></section><?php endif ?>
@@ -28,4 +27,4 @@ $ld = array_filter(['@context' => 'https://schema.org', '@type' => 'TouristTrip'
   </aside>
 </div>
 <div class="buybar"><span><b><?= $p['price'] ? money($p['price']) : 'Price on request' ?></b><small><?= e(duration($p)) ?></small></span><a class="btn" href="<?= url('book?package=' . $p['slug']) ?>">Book now</a></div>
-<?php if ($more): ?><section class="band packs"><div class="wrap"><h2>You may also like</h2><div class="cards swipe"><?php foreach ($more as $m) partial('_card', ['p' => $m]) ?></div></div></section><?php endif ?>
+<?php if ($more): ?><section class="band wash"><div class="wrap"><h2>You may also like</h2><div class="cards swipe"><?php foreach ($more as $m) partial('_card', ['p' => $m]) ?></div></div></section><?php endif ?>

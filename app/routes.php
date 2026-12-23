@@ -26,7 +26,7 @@ function dispatch(string $method, string $path): void
         '/packages' => render('packages', ['packages' => packages('1=1', 'tour'), 'destinations' => destinations(), 'title' => 'Kerala tour packages', 'desc' => 'Kerala tour packages for Munnar, Alleppey, Thekkady, Wayanad, Varkala and Kovalam, with stays, a private cab and a day-by-day plan.']),
         '/destinations' => render('destinations', ['destinations' => destinations(), 'title' => 'Places to visit in Kerala', 'desc' => 'Hill stations, backwaters, beaches, wildlife and culture: the best places to visit in Kerala and when to go.']),
         '/cabs' => render('cabs', ['vehicles' => vehicles(), 'title' => 'Tourist cabs in Kerala', 'desc' => 'Book a cab with a driver in Kerala: airport pickup and drop, one way and round trips, and local sightseeing by the day.']),
-        '/ayurveda' => render('ayurveda', ['packages' => packages('1=1', 'ayurveda'), 'title' => 'Ayurveda and wellness stays in Kerala', 'desc' => 'Ayurveda stays in Kerala, from a three-day break to a fourteen-day stay, with doctor consultation, treatment and food.']),
+        '/ayurveda' => render('ayurveda', ['over' => true, 'packages' => packages('1=1', 'ayurveda'), 'title' => 'Ayurveda and wellness stays in Kerala', 'desc' => 'Ayurveda stays in Kerala, from a three-day break to a fourteen-day stay, with doctor consultation, treatment and food.']),
         '/group-tours' => render('groups', ['packages' => packages('1=1', 'group'), 'title' => 'Group tours in Kerala', 'desc' => 'Kerala group tours for families, colleges and companies, with one vehicle, rooms together and a coordinator.']),
         '/about' => render('about', ['title' => 'About Kalpak Holidays', 'desc' => 'Who we are and how Kalpak Holidays plans trips and cabs across Kerala.']),
         '/contact' => page_form('contact', 'contact', [], [], ['title' => 'Contact Kalpak Holidays', 'desc' => 'Call, WhatsApp or write to Kalpak Holidays about a Kerala trip or cab.']),
@@ -72,7 +72,7 @@ function page_destination(string $slug): void
         return;
     }
     $related = array_filter(rows('SELECT * FROM packages WHERE published=1 ORDER BY sort, id'), fn($p) => in_array($slug, explode(',', (string) $p['places']), true));
-    render('destination', ['d' => $d, 'related' => array_slice($related, 0, 6), 'others' => array_filter(destinations(), fn($x) => $x['slug'] !== $slug), 'title' => $d['name'] . ', Kerala: what to see and when to go', 'desc' => $d['tagline'] . '. ' . mb_strimwidth(lines($d['description'])[0] ?? '', 0, 130, '...')]);
+    render('destination', ['over' => true, 'd' => $d, 'related' => array_slice($related, 0, 6), 'others' => array_filter(destinations(), fn($x) => $x['slug'] !== $slug), 'title' => $d['name'] . ', Kerala: what to see and when to go', 'desc' => $d['tagline'] . '. ' . mb_strimwidth(lines($d['description'])[0] ?? '', 0, 130, '...')]);
 }
 
 function page_form(string $view, string $kind, array $old, array $errors, array $extra = []): void

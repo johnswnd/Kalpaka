@@ -15,30 +15,52 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { open(false); b.focus(); } });
   }
 
-  /* Home: packages or cab. A door opens to show its short form; without scripts it is a plain link. */
-  function choose(root) {
-    const links = $$('[data-door]', root), doors = $('.doors', root);
-    const open = l => { links.forEach(x => { const on = x === l; x.setAttribute('aria-expanded', on); x.parentNode.classList.toggle('open', on); document.getElementById(x.dataset.door).hidden = !on; }); doors.classList.toggle('chosen', !!l); if (l && innerWidth <= 760) setTimeout(() => { const y = l.parentNode.getBoundingClientRect(); if (y.bottom > innerHeight - 66) scrollBy({ top: Math.min(y.top - 78, y.bottom - innerHeight + 80), behavior: calm ? 'auto' : 'smooth' }); }, 80); };
-    links.forEach(l => {
-      l.setAttribute('role', 'button'); l.setAttribute('aria-controls', l.dataset.door); l.setAttribute('aria-expanded', false);
-      const press = e => { e.preventDefault(); e.stopPropagation(); open(l.getAttribute('aria-expanded') === 'true' ? null : l); };
-      l.addEventListener('click', press); l.addEventListener('keydown', e => { if (e.key === ' ') press(e); });
-    });
-    const f = $('[data-quick]', root), P = places(document), est = $('[data-est]', root);
-    if (f && P) f.addEventListener('input', () => { const A = P[f.pickup.value.trim()], B = P[f.drop.value.trim()]; est.textContent = A && B && A !== B ? (t => `About ${t.km} km, ${hoursText(t.hours)}`)(trip(A, B)) : ''; });
+  /* Home: a package or a cab. The choice changes the photo and the form. */
+  function hero(root) {
+    const tabs = $$('[role=tab]', root), pics = $$('.bg-tour img', root), est = $('[data-est]', root), f = $('[data-quick]', root), P = places(document);
+    const show = i => { tabs.forEach((t, n) => { const on = n === i; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).hidden = !on; }); root.dataset.on = i ? 'cab' : 'tour'; };
+    tabs.forEach((t, i) => { t.addEventListener('click', () => show(i)); t.addEventListener('keydown', e => { if (/^Arrow/.test(e.key)) { e.preventDefault(); show(1 - i); tabs[1 - i].focus(); } }); });
+    f.addEventListener('input', () => { const A = P?.[f.pickup.value.trim()], B = P?.[f.drop.value.trim()]; est.textContent = A && B && A !== B ? (t => `About ${t.km} km, ${hoursText(t.hours)}`)(trip(A, B)) : ''; });
+    let n = 0; pics[0]?.classList.add('on');
+    if (!calm && pics.length > 1) { const t = setInterval(() => { if (!root.isConnected) return clearInterval(t); if (document.hidden || root.dataset.on !== 'tour' || scrollY > innerHeight) return; pics[n].classList.remove('on'); n = (n + 1) % pics.length; pics[n].classList.add('on'); }, 5500); }
   }
 
-  /* Home: which places suit a month */
-  function months(root) {
-    const all = $$('[data-m]', root), posters = $$('.poster', root), note = $('[data-note]', root), rain = $('[data-rain]', root), railBox = $('.rail', root), first = note.textContent;
-    all.forEach(b => b.addEventListener('click', () => {
-      const m = b.dataset.m, good = posters.filter(p => !m || !p.dataset.best || p.dataset.best.split(',').includes(m)), name = m && new Date(2024, m - 1, 1).toLocaleDateString('en-GB', { month: 'long' });
-      all.forEach(x => x.setAttribute('aria-pressed', x === b));
-      const run = () => { posters.forEach(p => { p.hidden = good.length > 0 && !good.includes(p); }); railBox.scrollLeft = 0; };
-      document.startViewTransition && !calm ? document.startViewTransition(run) : run();
-      rain.hidden = good.length > 0;
-      note.textContent = !m ? first : !good.length ? `${name} is monsoon: rain on most days, very green hills and fewer visitors. Many people come for Ayurveda now.` : good.length === posters.length ? `${name} is good everywhere. All ${posters.length} places are at their best.` : `${good.length} ${good.length === 1 ? 'place is' : 'places are'} at their best in ${name}.`.replace('is at their', 'is at its');
-    }));
+  /* Home: scroll from the hills down to the sea */
+  function fall(root) {
+    if (calm) return;
+    const st = $$('.stage', root), alt = st.map(s => +s.dataset.alt), now = $('[data-alt-now]', root), unit = $('[data-alt-unit]', root), dot = $('.gauge i', root), last = st.length - 1;
+    root.classList.add('pinned');
+    let busy = false;
+    const draw = () => {
+      busy = false; if (!root.isConnected) return removeEventListener('scroll', ask);
+      const r = root.getBoundingClientRect(), vh = $('.fall-pin', root).offsetHeight; if (r.top > vh || r.bottom < 0) return;
+      const x = Math.min(1, Math.max(0, -r.top / (r.height - vh))) * last, at = Math.min(last, Math.floor(x)), move = Math.min(1, Math.max(0, (x - at - .3) / .7)), ease = move * move * (3 - 2 * move);
+      st.forEach((s, i) => {
+        const p = i <= at ? 1 : i === at + 1 ? ease : 0, gone = i < at ? 1 : i === at ? ease : 0;
+        s.style.clipPath = `inset(${(1 - p) * 100}% 0 0 0)`; s.style.setProperty('--y', `${(1 - p) * 26 - gone * 14}%`); s.style.setProperty('--t', `${gone * -90}px`); s.style.setProperty('--o', i > at + 1 ? 0 : 1 - gone * 1.6);
+        s.style.pointerEvents = i === Math.round(at + ease) ? 'auto' : 'none';
+      });
+      const m = at < last ? alt[at] + (alt[at + 1] - alt[at]) * ease : alt[last], y = Math.round(m / 10) * 10;
+      now.textContent = y ? y.toLocaleString('en-IN') : 'Sea'; unit.textContent = y ? 'metres up' : 'level'; dot.style.setProperty('--p', 1 - m / alt[0]);
+    };
+    const ask = () => { if (!busy) { busy = true; requestAnimationFrame(draw); } };
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); draw();
+  }
+
+  /* Home: the year chart */
+  function year(root) {
+    const all = $$('[data-m]', root), rows = $$('.yr', root), note = $('[data-note]', root), rain = $('[data-rain]', root), pic = $('.peek img', root), name = $('[data-peek-name]', root), grid = $('.year-grid', root), first = note.textContent;
+    const good = (r, m) => !r.dataset.best || r.dataset.best.split(',').includes(m);
+    const pick = b => {
+      const same = b.getAttribute('aria-pressed') === 'true', m = same ? '' : b.dataset.m, n = rows.filter(r => good(r, m)).length, word = b.dataset.name;
+      all.forEach(x => x.setAttribute('aria-pressed', x === b && !same)); rows.forEach(r => r.classList.toggle('off', !!m && !good(r, m)));
+      grid.style.setProperty('--m', m ? m - 1 : -1); grid.classList.toggle('has', !!m); rain.hidden = !m || n > 0;
+      note.textContent = !m ? first : !n ? `${word} is monsoon: rain on most days, very green hills and fewer visitors. Many people come for Ayurveda now.` : n === rows.length ? `${word} is good everywhere.` : `${n} ${n === 1 ? 'place is at its' : 'places are at their'} best in ${word}.`;
+    };
+    all.forEach(b => b.addEventListener('click', () => pick(b)));
+    const peek = r => { if (name.textContent === $('b', r).textContent) return; pic.removeAttribute('srcset'); pic.src = r.dataset.peek; name.textContent = $('b', r).textContent; if (!calm) pic.animate([{ clipPath: 'inset(0 0 100% 0)', scale: 1.15 }, { clipPath: 'inset(0)', scale: 1 }], { duration: 550, easing: 'cubic-bezier(.16,1,.3,1)' }); };
+    rows.forEach(r => { r.addEventListener('pointerenter', () => peek(r)); r.addEventListener('focus', () => peek(r)); });
+    pick(all[new Date().getMonth()]);
   }
 
   /* Drag a rail sideways with the mouse */
@@ -133,7 +155,7 @@
   }
 
   function init(root = document, params = new URLSearchParams(location.search)) {
-    $$('[data-choose]', root).forEach(choose); $$('[data-months]', root).forEach(months); $$('[data-rail]', root).forEach(rail); hearts(root);
+    $$('[data-hero]', root).forEach(hero); $$('[data-fall]', root).forEach(fall); $$('[data-year]', root).forEach(year); $$('[data-rail]', root).forEach(rail); hearts(root);
     $$('[data-filter]', root).forEach(f => filter(f, params)); $$('[data-route]', root).forEach(route); $$('[data-book]', root).forEach(booking);
     $$('[data-send]', root).forEach(f => f.addEventListener('submit', () => { const b = $('.btn:last-of-type', f); setTimeout(() => { b.disabled = true; b.textContent = 'Sending'; }); }));
     $$('[data-share]', root).forEach(b => b.addEventListener('click', async () => { try { if (navigator.share) return await navigator.share({ title: document.title, url: location.href }); await navigator.clipboard.writeText(location.href); $('span', b).textContent = 'Link copied'; } catch { /* closed by the visitor */ } }));

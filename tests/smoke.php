@@ -32,7 +32,7 @@ try {
         ok(http($p)[0] === 200, "page $p");
     }
     $home = http('/')[1];
-    ok(strpos($home, 'data-door="d-tour"') < strpos($home, 'class="card"') && str_contains($home, 'data-door="d-cab"'), 'home starts with packages or cab');
+    ok(strpos($home, 'id="t-tour"') < strpos($home, 'class="card"') && str_contains($home, 'id="t-cab"'), 'home starts with packages or cab');
     preg_match_all('#(?:src|data-zoom)="/(assets/[^"?]+)#', $home . http('/credits')[1] . http('/destinations/wayanad')[1], $pics);
     ok(!array_filter($pics[1], fn($f) => !is_file("$root/public/$f")), 'every picture exists');
     ok(str_contains($home, 'data-best="9,10,11,12,1,2,3,4,5"'), 'best months are worked out');
