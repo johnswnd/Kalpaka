@@ -17,12 +17,14 @@ const clean = h => h
   .replace(/action="\/([^"]*)"/g, (m, p) => `data-to="${key('/' + p)}"`);
 const page = h => { const b = h.match(/<body([^>]*)>([\s\S]*)<\/body>/); return { title: h.match(/<title>(.*?)<\/title>/)[1], cls: b[1].match(/class="([^"]*)"/)?.[1] || '', body: clean(b[2]).trim() }; };
 fs.rmSync(out, { recursive: true, force: true });
-fs.mkdirSync(out + '/pages', { recursive: true });
+fs.mkdirSync(out, { recursive: true });
+const pages = [];
 fs.cpSync(root + '/public/assets', out + '/assets', { recursive: true });
 fs.copyFileSync(root + '/public/favicon.svg', out + '/favicon.svg');
-const save = (k, p) => fs.writeFileSync(`${out}/pages/${k}.html`, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${p.title}</title></head><body class="${p.cls}">${p.body}</body></html>`);
+const save = (k, p) => pages.push({ key: k, html: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${p.title}</title></head><body class="${p.cls}">${p.body}</body></html>` });
 for (const p of paths) save(key(p), page(await get(p)));
 for (const k of kinds) save('book-' + k, page(await get('/book?kind=' + k)));
+fs.writeFileSync(out + '/pages.json', '[\n' + pages.map(p => JSON.stringify(p)).join(',\n') + '\n]\n');
 const home = page(await get('/')), types = {};
 for (const [t, p] of [['tour', '/packages'], ['ayurveda', '/ayurveda'], ['group', '/group-tours']]) for (const m of (await get(p)).matchAll(/data-slug="([^"]+)"/g)) types[m[1]] = t;
 fs.writeFileSync(out + '/preview.js', `const TYPES=${JSON.stringify(types)}, HAS_ADMIN=${!!cookie};\n` + fs.readFileSync(root + '/tools/preview.js', 'utf8'));

@@ -1,8 +1,8 @@
 // Runs only in the static preview: swaps pages in place and stands in for the server.
 (() => {
-  const files = new Map();
+  const files = fetch('pages.json').then(r => r.json()).then(l => new Map(l.map(p => [p.key, p.html])));
   let query = '', shown = '';
-  const load = k => files.get(k) || files.set(k, fetch(`pages/${k}.html`).then(r => { if (!r.ok) throw 0; return r.text(); })).get(k);
+  const load = async k => { const h = (await files).get(k); if (!h) throw new Error('missing page'); return h; };
   const say = t => { document.querySelector('.pv-say')?.remove(); const d = document.createElement('p'); d.className = 'pv-say'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 4500); };
   const bar = k => {
     if (!HAS_ADMIN) return;
