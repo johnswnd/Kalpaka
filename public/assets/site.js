@@ -28,7 +28,7 @@
   /* Home: scroll from the hills down to the sea */
   function fall(root) {
     if (calm) return;
-    const st = $$('.stage', root), alt = st.map(s => +s.dataset.alt), now = $('[data-alt-now]', root), unit = $('[data-alt-unit]', root), dot = $('.gauge i', root), last = st.length - 1;
+    const st = $$('.stage', root), alt = st.map(s => +s.dataset.alt), now = $('[data-alt-now]', root), unit = $('[data-alt-unit]', root), road = $('.profile', root), names = $$('[data-go]', road), last = st.length - 1;
     root.classList.add('pinned');
     let busy = false;
     const draw = () => {
@@ -41,8 +41,9 @@
         s.style.pointerEvents = i === Math.round(at + ease) ? 'auto' : 'none';
       });
       const m = at < last ? alt[at] + (alt[at + 1] - alt[at]) * ease : alt[last], y = Math.round(m / 10) * 10;
-      now.textContent = y ? y.toLocaleString('en-IN') : 'Sea'; unit.textContent = y ? 'metres up' : 'level'; dot.style.setProperty('--p', 1 - m / alt[0]);
+      now.textContent = y ? y.toLocaleString('en-IN') : 'Sea'; unit.textContent = y ? 'metres up' : 'level'; road.style.setProperty('--p', (at + (at < last ? move : 0)) / last); road.style.setProperty('--h', 1 - m / alt[0]); names.forEach((b, i) => i === Math.round(at + ease) ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
     };
+    names.forEach((b, i) => b.addEventListener('click', () => scrollTo({ top: scrollY + root.getBoundingClientRect().top + (root.offsetHeight - $('.fall-pin', root).offsetHeight) * i / last + 2, behavior: 'smooth' })));
     const ask = () => { if (!busy) { busy = true; requestAnimationFrame(draw); } };
     addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); draw();
   }

@@ -2,7 +2,7 @@
 <script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@type' => 'TouristDestination', 'name' => $d['name'] . ', Kerala', 'description' => $d['tagline'], 'geo' => ['@type' => 'GeoCoordinates', 'latitude' => $d['lat'], 'longitude' => $d['lng']]], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 <section class="dest-hero" style="view-transition-name:ds-<?= e($d['slug']) ?>"><?= img($d['image'], $d['name'] . ': ' . $d['tagline'], 'loading="eager" fetchpriority="high"', '100vw') ?><div class="wrap">
   <p class="crumb"><a href="<?= url('destinations') ?>">Destinations</a></p><p class="ml" lang="ml"><?= e($d['name_ml']) ?></p><h1><?= e($d['name']) ?></h1><p class="lead"><?= e($d['tagline']) ?></p>
-  <p class="btns"><a class="btn" href="<?= url('book?kind=custom&places[]=' . $d['slug']) ?>">Plan a trip here</a><a class="btn white" href="<?= url('book?kind=cab&drop=' . rawurlencode($d['name'])) ?>">Get a cab here</a></p>
+  <p class="btns"><a class="btn" href="<?= url('book?kind=custom&places[]=' . $d['slug']) ?>">Plan a trip here</a><a class="btn cabby" href="<?= url('book?kind=cab&drop=' . rawurlencode($d['name'])) ?>">Get a cab here</a></p>
 </div></section>
 <section class="band"><div class="wrap dest-grid">
   <div class="prose"><h2>About <?= e($d['name']) ?></h2><?php foreach (lines($d['description']) as $l): ?><p><?= e($l) ?></p><?php endforeach ?>

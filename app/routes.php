@@ -21,7 +21,7 @@ function dispatch(string $method, string $path): void
         return;
     }
     match ($path) {
-        '/' => render('home', ['packages' => packages('featured=1', 'tour', 4), 'destinations' => destinations(), 'vehicles' => vehicles(), 'reviews' => rows('SELECT * FROM testimonials WHERE published=1 ORDER BY sort, id LIMIT 6'), 'title' => 'Kalpak Holidays | Kerala tour packages and cabs', 'home' => true,
+        '/' => render('home', ['packages' => packages('featured=1', 'tour', 4), 'destinations' => destinations(), 'vehicles' => vehicles(), 'stays' => packages('1=1', 'ayurveda', 3), 'groups' => packages('1=1', 'group', 3), 'reviews' => rows('SELECT * FROM testimonials WHERE published=1 ORDER BY sort, id LIMIT 6'), 'title' => 'Kalpak Holidays | Kerala tour packages and cabs', 'home' => true,
             'desc' => 'Book Kerala tour packages, cabs, Ayurveda stays and group tours with Kalpak Holidays. Send a request online and our team calls you to confirm.']),
         '/packages' => render('packages', ['packages' => packages('1=1', 'tour'), 'destinations' => destinations(), 'title' => 'Kerala tour packages', 'desc' => 'Kerala tour packages for Munnar, Alleppey, Thekkady, Wayanad, Varkala and Kovalam, with stays, a private cab and a day-by-day plan.']),
         '/destinations' => render('destinations', ['destinations' => destinations(), 'title' => 'Places to visit in Kerala', 'desc' => 'Hill stations, backwaters, beaches, wildlife and culture: the best places to visit in Kerala and when to go.']),

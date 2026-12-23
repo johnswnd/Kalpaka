@@ -5,7 +5,8 @@
   <div class="card-body">
     <h3><a href="<?= url('packages/' . $p['slug']) ?>"><?= e($p['title']) ?></a></h3>
     <p class="card-sum"><?= e($p['summary']) ?></p>
-    <p class="card-facts"><b><?= e(duration($p)) ?></b><?php if ($stops): ?><span><?= e(implode(', ', count($stops) > 3 ? [...array_slice($stops, 0, 2), (count($stops) - 2) . ' more'] : $stops)) ?></span><?php endif ?><?php if ($p['group_size']): ?><span><?= e($p['group_size']) ?></span><?php endif ?></p>
+    <p class="card-facts"><b><?= e(duration($p)) ?></b><?php if ($p['group_size']): ?><span><?= e($p['group_size']) ?></span><?php endif ?></p>
+    <?php if ($stops): $n = count($stops); $legs = $n > 4 ? [...array_slice($stops, 0, 2), '+' . ($n - 3) . ' more', $stops[$n - 1]] : $stops ?><ol class="legs"><?php foreach ($legs as $l): ?><li><?= e($l) ?></li><?php endforeach ?></ol><?php endif ?>
     <p class="card-end"><span class="price"><?php if ($p['price']): ?><b><?= money($p['price']) ?></b> <?= e($p['price_note'] ?: 'per person') ?><?php else: ?>Price on request<?php endif ?></span><a class="book" href="<?= url('book?package=' . $p['slug']) ?>" aria-label="Book <?= e($p['title']) ?>">Book<?= icon('arrow') ?></a></p>
   </div>
 </article>

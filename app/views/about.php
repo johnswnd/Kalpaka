@@ -1,4 +1,4 @@
 <section class="about-hero"><div class="wrap split"><div><h1>We plan the trip, and we drive it too</h1><?php foreach (lines(setting('about_story')) as $l): ?><p class="lead"><?= e($l) ?></p><?php endforeach ?></div><div class="tall"><?= img('assets/img/photos/cab-munnar.webp', photo_info('cab-munnar')[0], 'loading="eager"', '45vw') ?></div></div></section>
-<section class="philo"><div class="wrap"><p><?= e(setting('about_philosophy')) ?></p></div></section>
+<section class="philo"><?= img('assets/img/photos/kumarakom-2.webp', photo_info('kumarakom-2')[0], '', '100vw') ?><div class="wrap"><p><?= e(setting('about_philosophy')) ?></p></div></section>
 <section class="band"><div class="wrap three"><div><h2>Our mission</h2><p><?= e(setting('about_mission')) ?></p></div><div><h2>Our vision</h2><p><?= e(setting('about_vision')) ?></p></div><div><h2>Our promise</h2><ul class="ticks"><?php foreach (lines(setting('about_promise')) as $l): ?><li><?= icon('check') ?><?= e($l) ?></li><?php endforeach ?></ul></div></div></section>
 <?php partial('_steps') ?>

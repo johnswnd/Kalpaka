@@ -6,6 +6,7 @@ $fall = array_filter(['munnar' => 1600, 'vagamon' => 1100, 'thekkady' => 900, 'a
 ?>
 <section class="hero" data-hero data-on="tour">
   <div class="bg bg-tour"><?php foreach (['munnar', 'alleppey-2', 'kovalam'] as $i => $n): ?><?= img("assets/img/photos/$n.webp", '', $i ? 'loading="lazy"' : 'loading="eager" fetchpriority="high"', '100vw') ?><?php endforeach ?></div>
+  <div class="bg edge"></div>
   <div class="bg bg-cab"><?= img('assets/img/photos/cab-munnar.webp', '', 'loading="eager"', '100vw') ?></div>
   <div class="wrap hero-in">
     <h1><?= e(setting('hero_title')) ?></h1>
@@ -42,7 +43,9 @@ $fall = array_filter(['munnar' => 1600, 'vagamon' => 1100, 'thekkady' => 900, 'a
 <section class="fall" data-fall style="--n:<?= count($fall) ?>" aria-label="From the hills to the sea">
   <div class="fall-pin">
     <?php foreach ($fall as $s => $m): $d = $by[$s] ?><a class="stage" href="<?= url('destinations/' . $s) ?>" data-alt="<?= $m ?>"><?= img($d['image'], '', '', '100vw') ?><span class="wrap"><b><?= e($d['name']) ?></b><em><?= e($d['tagline']) ?></em></span></a><?php endforeach ?>
-    <div class="gauge" aria-hidden="true"><i></i><p><b data-alt-now><?= number_format(reset($fall)) ?></b> <span data-alt-unit>metres up</span></p></div>
+    <div class="gauge" aria-hidden="true"><b data-alt-now><?= number_format(reset($fall)) ?></b> <span data-alt-unit>metres up</span></div>
+    <?php $top = max($fall); $last = count($fall) - 1; $road = ''; foreach (array_values($fall) as $i => $m) { $y = round((1 - $m / $top) * 100, 1); $road .= $i ? 'C' . ($i - 2 / 3) . " $y0 " . ($i - 1 / 3) . " $y $i $y" : "M0 $y"; $y0 = $y; } ?>
+    <div class="profile"><svg viewBox="0 0 <?= $last ?> 100" preserveAspectRatio="none" aria-hidden="true"><path d="<?= $road ?>"/></svg><svg class="done" viewBox="0 0 <?= $last ?> 100" preserveAspectRatio="none" aria-hidden="true"><path d="<?= $road ?>"/></svg><i aria-hidden="true"><?= icon('car') ?></i><?php foreach (array_keys($fall) as $i => $s): ?><button type="button" data-go="<?= $i ?>" style="--x:<?= round($i / $last * 100, 2) ?>%"><?= e($by[$s]['name']) ?></button><?php endforeach ?></div>
     <h2 class="wrap">Down from the hills to the sea, in one trip</h2>
   </div>
 </section>
@@ -53,7 +56,7 @@ $fall = array_filter(['munnar' => 1600, 'vagamon' => 1100, 'thekkady' => 900, 'a
     <div>
       <h2>Tell us two places. We bring the cab.</h2>
       <?php partial('_route') ?>
-      <div class="cabs-strip"><?php foreach ($vehicles as $v): ?><a href="<?= url('book?kind=cab&vehicle=' . $v['slug']) ?>"><?= img($v['image'], '', '', '200px') ?><b><?= e($v['name']) ?></b><small><?= (int) $v['seats'] ?> seats</small></a><?php endforeach ?></div>
+      <fieldset class="cabs-strip"><legend>Which vehicle?</legend><?php foreach ($vehicles as $v): ?><label><input type="radio" name="vehicle" form="cab-route" value="<?= e($v['slug']) ?>"><?= img($v['image'], '', '', '200px') ?><b><?= e($v['name']) ?></b><small><?= (int) $v['seats'] ?> seats</small></label><?php endforeach ?></fieldset>
     </div>
     <?php partial('_map') ?>
   </div>
@@ -65,7 +68,8 @@ $fall = array_filter(['munnar' => 1600, 'vagamon' => 1100, 'thekkady' => 900, 'a
     <div class="year">
       <div class="year-grid">
         <div class="months" role="group" aria-label="Month of travel"><?php foreach (['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as $i => $m): ?><button type="button" data-m="<?= $i + 1 ?>" data-name="<?= $m ?>" aria-pressed="false" aria-label="<?= $m ?>"><?= $m[0] ?><s><?= substr($m, 1, 2) ?></s></button><?php endforeach ?></div>
-        <?php foreach ($destinations as $d): $on = explode(',', months($d['best_time'])) ?><a class="yr" href="<?= url('destinations/' . $d['slug']) ?>" data-best="<?= months($d['best_time']) ?>" data-peek="<?= e(url(preg_replace('/\.webp$/', '-sm.webp', $d['image']))) ?>"><b><?= e($d['name']) ?></b><small><?= e($d['best_time']) ?></small><span aria-hidden="true"><?php for ($m = 1; $m < 13; $m++): ?><i<?= in_array((string) $m, $on, true) ? ' class="on"' : '' ?>></i><?php endfor ?></span></a><?php endforeach ?>
+        <?php foreach ($destinations as $d): $on = explode(',', months($d['best_time'])) ?><a class="yr" href="<?= url('destinations/' . $d['slug']) ?>" data-best="<?= months($d['best_time']) ?>" data-peek="<?= e(url(preg_replace('/\.webp$/', '-sm.webp', $d['image']))) ?>"><b><?= e($d['name']) ?></b><small><?= e($d['best_time']) ?></small><span aria-hidden="true"><?php for ($m = 1; $m < 13; $m++): ?><i<?= in_array((string) $m, $on, true) ? ' class="on"' : ($m > 5 && $m < 9 ? ' class="wet"' : '') ?>></i><?php endfor ?></span></a><?php endforeach ?>
+        <p class="key"><span><i></i>Best months</span><span><i class="wet"></i>Monsoon</span></p>
       </div>
       <div class="peek" aria-hidden="true"><?= img($destinations[0]['image'] ?? '', '', '', '400px') ?><p data-peek-name><?= e($destinations[0]['name'] ?? '') ?></p></div>
     </div>
@@ -73,8 +77,9 @@ $fall = array_filter(['munnar' => 1600, 'vagamon' => 1100, 'thekkady' => 900, 'a
 </section>
 
 <section class="duo">
-  <a class="duo-a" href="<?= url('ayurveda') ?>"><?= img('assets/img/photos/ayurveda.webp', 'A wooden Ayurveda treatment room with oils, flowers and a brass lamp', '', '(max-width: 760px) 100vw, 60vw') ?><span><b>Ayurveda stays</b><em>Three days to two weeks, with a doctor's consultation and daily treatment.</em></span></a>
-  <a class="duo-b" href="<?= url('group-tours') ?>"><?= img('assets/img/photos/thrissur-2.webp', photo_info('thrissur-2')[0], '', '(max-width: 760px) 100vw, 40vw') ?><span><b>Group tours</b><em>Families, colleges and companies, in one vehicle with one person to call.</em></span></a>
+  <?php foreach ([['ayurveda', 'ayurveda', 'Ayurveda stays', 'With a doctor\'s consultation and treatment every day.', $stays, 'A wooden Ayurveda treatment room with oils, flowers and a brass lamp'], ['group-tours', 'thrissur-2', 'Group tours', 'One vehicle, and one person to call.', $groups, photo_info('thrissur-2')[0]]] as [$to, $pic, $name, $say, $list, $alt]): ?>
+  <article><?= img("assets/img/photos/$pic.webp", $alt, '', '(max-width: 760px) 100vw, 60vw') ?><div class="duo-in"><h3><a href="<?= url($to) ?>"><?= $name ?></a></h3><p><?= $say ?></p><ul><?php foreach ($list as $p): ?><li><a href="<?= url('packages/' . $p['slug']) ?>"><?= e($p['title']) ?><span><?= e($p['group_size'] ?: implode(', ', place_names($p['places']))) ?></span><?= icon('arrow') ?></a></li><?php endforeach ?></ul></div></article>
+  <?php endforeach ?>
 </section>
 
 <?php partial('_steps') ?>
