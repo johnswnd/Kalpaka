@@ -7,3 +7,4 @@ storage/*
 public/uploads/*
 !public/uploads/.htaccess
 /preview/
+scripts/deploy.local

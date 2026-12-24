@@ -12,6 +12,10 @@ Check everything: `php tests/smoke.php` (uses its own temporary database).
 
 ## Put it on cPanel
 
+With SSH: put the server details in `scripts/deploy.local` (see the top of `scripts/deploy.sh`), run `sh scripts/deploy.sh check`, then `sh scripts/deploy.sh`. Steps 1, 4 and 6 to 8 below still apply.
+
+By hand:
+
 1. Choose PHP 8.1 or newer, with `pdo_sqlite` or `pdo_mysql`, `gd`, `mbstring` and `exif`.
 2. Upload `app` and `storage` to the home folder, beside `public_html`, not inside it.
 3. Upload the contents of `public` into `public_html`, including `.htaccess`.
