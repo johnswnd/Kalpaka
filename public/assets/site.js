@@ -17,12 +17,40 @@
 
   /* Home: a package or a cab. The choice changes the photo and the form. */
   function hero(root) {
-    const tabs = $$('[role=tab]', root), pics = $$('.bg-tour img', root), est = $('[data-est]', root), f = $('[data-quick]', root), P = places(document);
+    const tabs = $$('[role=tab]', root), est = $('[data-est]', root), f = $('[data-quick]', root), P = places(document);
     const show = i => { tabs.forEach((t, n) => { const on = n === i; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).hidden = !on; }); root.dataset.on = i ? 'cab' : 'tour'; };
     tabs.forEach((t, i) => { t.addEventListener('click', () => show(i)); t.addEventListener('keydown', e => { if (/^Arrow/.test(e.key)) { e.preventDefault(); show(1 - i); tabs[1 - i].focus(); } }); });
     f.addEventListener('input', () => { const A = P?.[f.pickup.value.trim()], B = P?.[f.drop.value.trim()]; est.textContent = A && B && A !== B ? (t => `About ${t.km} km, ${hoursText(t.hours)}`)(trip(A, B)) : ''; });
-    let n = 0; pics[0]?.classList.add('on');
-    if (!calm && pics.length > 1) { const t = setInterval(() => { if (!root.isConnected) return clearInterval(t); if (document.hidden || root.dataset.on !== 'tour' || scrollY > innerHeight) return; pics[n].classList.remove('on'); n = (n + 1) % pics.length; pics[n].classList.add('on'); }, 5500); }
+    slides(root);
+  }
+
+  /* Home: the picture slider. The bar above a name is the clock: when it is full, the next picture comes. */
+  function slides(root) {
+    const bg = $('.bg-tour', root), strip = $('.slides', root), rest = $('template', bg);
+    if (!strip || !rest) return;
+    const start = () => {
+      rest.replaceWith(rest.content); strip.hidden = false;
+      const pics = $$('img', bg), tabs = $$('[data-slide]', strip), hold = $('.hold', strip);
+      let n = 0, want = 0;
+      const to = async (i, back = false) => {
+        want = i = (i + pics.length) % pics.length; if (i === n) return;
+        try { await pics[i].decode(); } catch { /* show it anyway */ }
+        if (want !== i || i === n) return;
+        pics.forEach((p, k) => { p.classList.toggle('was', k === n); p.classList.toggle('on', k === i); });
+        bg.dataset.dir = back ? 'back' : 'next'; n = i;
+        tabs.forEach((t, k) => k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'));
+      };
+      tabs.forEach((t, i) => { t.addEventListener('click', () => to(i, i < n)); $('i', t).addEventListener('animationend', () => to(n + 1)); });
+      const held = on => { strip.classList.toggle('held', on); hold.setAttribute('aria-pressed', on); hold.setAttribute('aria-label', on ? 'Play the pictures' : 'Stop the pictures'); };
+      hold.addEventListener('click', () => held(!strip.classList.contains('held')));
+      if (calm) hold.hidden = true;
+      new IntersectionObserver(e => strip.classList.toggle('away', !e[0].isIntersecting)).observe(root);
+      let x = null, y;
+      root.addEventListener('touchstart', e => { x = e.target.closest('.ask-bar') || root.dataset.on !== 'tour' ? null : e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+      root.addEventListener('touchend', e => { if (x === null) return; const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) to(n + (dx < 0 ? 1 : -1), dx > 0); }, { passive: true });
+    };
+    // The first picture is on screen before the others start to load.
+    document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
   }
 
   /* Home: scroll from the hills down to the sea */

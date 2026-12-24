@@ -5,14 +5,18 @@ $by = array_column($destinations, null, 'slug');
 $fall = array_filter(['munnar' => 1600, 'vagamon' => 1100, 'thekkady' => 900, 'alleppey' => 0, 'varkala' => 0], fn($s) => isset($by[$s]), ARRAY_FILTER_USE_KEY);
 ?>
 <section class="hero" data-hero data-on="tour">
-  <div class="bg bg-tour"><?php foreach (['munnar', 'alleppey-2', 'kovalam'] as $i => $n): ?><?= img("assets/img/photos/$n.webp", '', $i ? 'loading="lazy"' : 'loading="eager" fetchpriority="high"', '100vw') ?><?php endforeach ?></div>
+  <?php $slides = ['hills' => 'Tea hills', 'backwaters' => 'Backwaters', 'cliffs' => 'Cliffs and beaches', 'falls' => 'Waterfalls'] ?>
+  <div class="bg bg-tour"><?= img('assets/img/slides/hills.webp', '', 'class="on" loading="eager" fetchpriority="high"', '100vw') ?><template><?php foreach (array_slice(array_keys($slides), 1) as $n) echo img("assets/img/slides/$n.webp", '', 'loading="eager"', '100vw') ?></template></div>
   <div class="bg edge"></div>
-  <div class="bg bg-cab"><?= img('assets/img/photos/cab-munnar.webp', '', 'loading="eager"', '100vw') ?></div>
+  <div class="bg bg-cab"><?= img('assets/img/slides/cab.webp', '', 'loading="eager"', '100vw') ?></div>
   <div class="wrap hero-in">
     <h1><?= e(setting('hero_title')) ?></h1>
+    <div class="hero-row">
     <div class="pick" role="tablist" aria-label="What do you need first?">
       <button type="button" role="tab" id="t-tour" aria-controls="p-tour" aria-selected="true"><i><?= icon('check') ?></i><span>Tour package</span></button>
       <button type="button" role="tab" id="t-cab" aria-controls="p-cab" aria-selected="false" tabindex="-1"><i><?= icon('check') ?></i><span>Cab with driver</span></button>
+    </div>
+    <div class="slides" role="group" aria-label="Pictures" hidden><?php foreach (array_values($slides) as $i => $n): ?><button type="button" data-slide="<?= $i ?>"<?= $i ? '' : ' aria-current="true"' ?>><i></i><span><?= $n ?></span></button><?php endforeach ?><button type="button" class="hold" aria-pressed="false" aria-label="Stop the pictures"><s></s></button></div>
     </div>
     <div class="ask-bar">
       <form id="p-tour" role="tabpanel" aria-labelledby="t-tour" action="<?= url('packages') ?>" method="get">
