@@ -23,7 +23,7 @@ By hand:
    SQLite is what this build was tested on. MySQL is supported in the code but has not been tried yet, so run a test booking and one admin edit if you choose it.
 5. Make `storage` and `public_html/uploads` writable by PHP.
 6. Open `/admin`, enter the key from `storage/setup-key.txt`, and create the first login.
-7. Turn on SSL, then uncomment the HTTPS lines in `public_html/.htaccess`.
+7. Check that SSL is active: `.htaccess` sends every visitor to HTTPS.
 8. Send one test booking and check that the alert email arrives.
 
 Back up the database (`storage/kalpak.sqlite` or MySQL) and `public_html/uploads`.
