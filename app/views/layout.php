@@ -34,8 +34,10 @@ $social = array_filter(['Instagram' => setting('instagram'), 'Facebook' => setti
     <a href="<?= url() ?>" class="brand" aria-label="Kalpak Holidays, home"><?php readfile(__DIR__ . '/_logo.svg') ?></a>
     <nav id="nav" aria-label="Main">
       <?php foreach ($nav as $k => $v): ?><a href="<?= url($k) ?>"<?= $top === $k ? ' aria-current="page"' : '' ?>><span><?= $v ?></span></a><?php endforeach ?>
+      <a class="only-small" href="<?= url('book?kind=custom') ?>">Make a custom trip</a>
       <a class="only-small" href="<?= url('track') ?>">Check your request</a>
     </nav>
+    <a class="btn small light own" href="<?= url('book?kind=custom') ?>">Make a custom trip</a>
     <a class="btn small" href="<?= url('book') ?>">Book now</a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
   </div>
@@ -59,6 +61,10 @@ $social = array_filter(['Instagram' => setting('instagram'), 'Facebook' => setti
   </div>
   <div class="wrap foot-end"><span>© <?= date('Y') ?> Kalpak Holidays</span><span>Website by <a href="https://cyberbix.in" rel="noopener">Cyberbix</a></span></div>
 </footer>
+<nav class="deal" aria-label="Contact and custom trip">
+  <a class="deal-trip" href="<?= url('book?kind=custom') ?>"><?= icon('map') ?><span>Make a custom trip</span></a>
+  <a class="deal-wa" href="<?= e(whatsapp('Hello Kalpak Holidays, I would like to plan a trip.')) ?>"><?= icon('chat') ?><span>WhatsApp</span></a>
+</nav>
 <nav class="dock" aria-label="Quick links">
   <a href="<?= url('packages') ?>"<?= $top === 'packages' ? ' aria-current="page"' : '' ?>><?= icon('map') ?>Packages</a>
   <a href="<?= url('cabs') ?>"<?= $top === 'cabs' ? ' aria-current="page"' : '' ?>><?= icon('car') ?>Cabs</a>
